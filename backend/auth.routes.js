@@ -13,6 +13,10 @@ router.post('/register', async (req, res) => {
         return res.status(400).json({ message: 'Vui lòng điền đủ họ tên, email và mật khẩu!' });
     }
 
+    if (String(password).length < 6) {
+        return res.status(400).json({ message: 'Mật khẩu phải có ít nhất 6 ký tự!' });
+    }
+
     try {
         const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
         if (existing.length > 0) {

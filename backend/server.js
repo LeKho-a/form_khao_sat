@@ -13,11 +13,13 @@ const projectRoutes = require('./project.routes');
 const commentRoutes = require('./comment.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const authenticateToken = require('./auth.middleware');
+const securityHeaders = require('./security-headers');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Cấu hình Middleware
+app.use(securityHeaders);                                 // CSP, COOP, X-Frame-Options... cho mọi phản hồi
 app.use(cors());
 app.use('/api/users/me/avatar', express.json({ limit: '3mb' })); // ảnh base64 lớn: parser riêng, đặt TRƯỚC parser mặc định
 app.use(express.json());
