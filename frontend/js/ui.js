@@ -361,7 +361,7 @@ function drawTopbar() {
                 value: PAGE === 'mytasks' ? new URLSearchParams(location.search).get('q') || '' : '' })),
         h('div', { id: 'bell-slot' }),
         h('button', { class: 'btn icon-btn ghost top-help', id: 'btn-help', type: 'button', title: 'Trợ giúp', 'aria-label': 'Trợ giúp', onclick: openHelp }, icon('question', 22)),
-        act ? h('button', { class: 'btn primary top-action', id: act.id || null, type: 'button', onclick: act.onClick }, icon(act.icon || 'plus', 18), h('span', { class: 'lbl', text: act.label })) : null,
+        act ? h('button', { class: 'btn primary top-action', id: act.id || null, type: 'button', 'aria-label': act.label, onclick: act.onClick }, icon(act.icon || 'plus', 18), h('span', { class: 'lbl', text: act.label })) : null,
         h('button', { class: 'me-btn', id: 'btn-profile-top', type: 'button', title: 'Hồ sơ cá nhân', 'aria-label': 'Hồ sơ cá nhân', onclick: openProfile },
             avatar(u.full_name, true, u.avatar_url), h('span', { class: 'online-dot', 'aria-hidden': 'true' }))].filter(Boolean));
     window.__themeSpin = false;
