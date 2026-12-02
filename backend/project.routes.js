@@ -7,7 +7,8 @@ const { notifyUsers, push, userName } = require('./realtime');
 // Mọi API dự án đều yêu cầu đăng nhập
 router.use(verifyToken);
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { isValidEmail, EMAIL_MESSAGE } = require('./email.util');
+const EMAIL_REGEX = { test: isValidEmail };
 
 const parseId = (v) => {
     const n = Number(v);
@@ -90,7 +91,7 @@ router.post('/:projectId/members', async (req, res) => {
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const projectRole = body.project_role || 'member';
 
-    if (!EMAIL_REGEX.test(email)) return res.status(400).json({ message: 'Email không hợp lệ!' });
+    if (!EMAIL_REGEX.test(email)) return res.status(400).json({ message: EMAIL_MESSAGE });
     if (!['leader', 'member'].includes(projectRole)) {
         return res.status(400).json({ message: "project_role chỉ nhận 'leader' hoặc 'member'!" });
     }

@@ -42,6 +42,18 @@ function parseDueDate(v) {
     return { value: `${y}-${p(mo)}-${p(d)} ${p(hh)}:${p(mi)}:${p(ss)}` };
 }
 
+
+// Ngày (YYYY-MM-DD) theo giờ máy chủ; dùng để chặn hạn chót ở quá khứ.
+// Máy chủ chạy giờ UTC (chậm hơn Việt Nam) nên chỉ có thể "dễ" hơn một chút chứ không chặn nhầm ngày hợp lệ.
+const pad2 = (n) => String(n).padStart(2, '0');
+const dayKey = (v) => {
+    if (!v) return null;
+    if (v instanceof Date) return `${v.getFullYear()}-${pad2(v.getMonth() + 1)}-${pad2(v.getDate())}`;
+    return String(v).slice(0, 10);
+};
+const todayKey = () => dayKey(new Date());
+const PAST_DUE_MSG = 'Hạn chót không được ở quá khứ. Hãy chọn từ hôm nay trở đi!';
+
 const getRole = async (projectId, userId) => {
     const [rows] = await db.query(
         'SELECT project_role FROM project_members WHERE project_id = ? AND user_id = ?',
@@ -53,7 +65,7 @@ const getRole = async (projectId, userId) => {
 // Lấy task + vai trò của user trong dự án chứa task
 const getTaskContext = async (taskId, userId) => {
     const [rows] = await db.query(
-        `SELECT t.id, t.project_id, t.title, t.status, t.creator_id, t.assignee_id, pm.project_role
+        `SELECT t.id, t.project_id, t.title, t.status, t.creator_id, t.assignee_id, pm.project_role, t.due_date
            FROM tasks t
            LEFT JOIN project_members pm
                   ON pm.project_id = t.project_id AND pm.user_id = ?
@@ -130,8 +142,12 @@ router.post('/', async (req, res) => {
     if (!STATUSES.includes(status)) {
         return res.status(400).json({ message: 'status chỉ nhận: todo, in_progress, review, done!' });
     }
+    if (status === 'done') {
+        return res.status(400).json({ message: 'Không thể tạo task mới ở trạng thái "Hoàn thành". Hãy tạo ở "Cần làm" rồi chuyển trạng thái khi xong việc!' });
+    }
     const due = parseDueDate(b.due_date);
     if (due.error) return res.status(400).json({ message: 'due_date không hợp lệ (định dạng YYYY-MM-DD)!' });
+    if (due.value && dayKey(due.value) < todayKey()) return res.status(400).json({ message: PAST_DUE_MSG });
 
     let assigneeId = null;
     if (b.assignee_id !== undefined && b.assignee_id !== null && b.assignee_id !== '') {
@@ -289,6 +305,9 @@ router.put('/:id', async (req, res) => {
         }
         const due = parseDueDate(b.due_date);
         if (due.error) return res.status(400).json({ message: 'due_date không hợp lệ (định dạng YYYY-MM-DD)!' });
+        if (due.value && dayKey(due.value) < todayKey() && dayKey(due.value) !== dayKey(ctx.due_date)) {
+            return res.status(400).json({ message: PAST_DUE_MSG });
+        }
         if (!due.skip) { sets.push('due_date = ?'); vals.push(due.value); }
 
         if (b.assignee_id !== undefined) {

@@ -5,7 +5,8 @@ const bcrypt = require('bcrypt');
 const router = express.Router();
 const db = require('./db');
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { isValidEmail, EMAIL_MESSAGE } = require('./email.util');
+const EMAIL_REGEX = { test: isValidEmail };
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const GENERIC = 'Nếu email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi.';
 
@@ -83,7 +84,7 @@ async function sendResetEmail(to, link) {
 // POST /api/auth/forgot-password  { email }
 router.post('/forgot-password', async (req, res) => {
     const email = typeof (req.body || {}).email === 'string' ? req.body.email.trim().toLowerCase() : '';
-    if (!EMAIL_REGEX.test(email)) return res.status(400).json({ message: 'Email không hợp lệ!' });
+    if (!EMAIL_REGEX.test(email)) return res.status(400).json({ message: EMAIL_MESSAGE });
 
     if (limited(`ip:${req.ip}`, 20) || limited(`ip:${req.ip}|${email}`, 5)) {
         return res.status(429).json({ message: 'Bạn thử quá nhiều lần, vui lòng đợi 15 phút rồi thử lại!' });
