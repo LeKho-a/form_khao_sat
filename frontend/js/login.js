@@ -1,6 +1,18 @@
 if (Auth.token) location.replace('dashboard.html');
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Email phải ĐÚNG định dạng và đúng tên miền cho phép (ten@gmail.com, ten@ut.edu.vn, ...). Sai là báo "Email sai".
+const EMAIL_RE = /^[a-z0-9._%+-]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+const EMAIL_ALLOWED = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.com.vn', 'outlook.com', 'outlook.com.vn', 'hotmail.com', 'live.com', 'icloud.com']);
+const EMAIL_EDU_RE = /\.edu(\.vn)?$/;   // @ut.edu.vn, @uth.edu.vn, @hcmut.edu.vn...
+const EMAIL_MSG = 'Email sai! Hãy nhập đúng định dạng, ví dụ ten@gmail.com hoặc ten@ut.edu.vn.';
+// Trả về chuỗi lỗi hoặc '' nếu email hợp lệ
+function checkEmail(raw) {
+    const e = String(raw || '').trim().toLowerCase();
+    if (!e) return 'Vui lòng nhập email.';
+    const [local, domain] = e.split('@');
+    if (e.length > 254 || e.includes('..') || !local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || !EMAIL_RE.test(e)) return EMAIL_MSG;
+    return EMAIL_ALLOWED.has(domain) || EMAIL_EDU_RE.test(domain) ? '' : EMAIL_MSG;
+}
 const forms = { login: $('#form-login'), register: $('#form-register'), forgot: $('#form-forgot') };
 const tabs = { login: $('#tab-login'), register: $('#tab-register') };
 
@@ -25,7 +37,7 @@ forms.login.addEventListener('submit', async (e) => {
     const email = $('#l-email').value.trim();
     const pass = $('#l-pass').value;
     const err = $('#l-err'); err.textContent = '';
-    if (!EMAIL_RE.test(email)) { err.textContent = 'Email không hợp lệ.'; return; }
+    { const m = checkEmail(email); if (m) { err.textContent = m; return; } }
     if (!pass) { err.textContent = 'Vui lòng nhập mật khẩu.'; return; }
     const btn = $('#l-btn'); btn.disabled = true;
     try { await doLogin(email, pass); }
@@ -39,7 +51,7 @@ forms.register.addEventListener('submit', async (e) => {
     const pass = $('#r-pass').value;
     const err = $('#r-err'); err.textContent = '';
     if (!name) { err.textContent = 'Vui lòng nhập họ tên.'; return; }
-    if (!EMAIL_RE.test(email)) { err.textContent = 'Email không hợp lệ.'; return; }
+    { const m = checkEmail(email); if (m) { err.textContent = m; return; } }
     if (pass.length < 6) { err.textContent = 'Mật khẩu tối thiểu 6 ký tự.'; return; }
     if (pass !== $('#r-pass2').value) { err.textContent = 'Mật khẩu nhập lại không khớp.'; return; }
     const btn = $('#r-btn'); btn.disabled = true;
@@ -54,7 +66,7 @@ forms.forgot.addEventListener('submit', async (e) => {
     const email = $('#f-email').value.trim();
     const err = $('#f-err'); err.textContent = '';
     const ok = $('#f-ok'); ok.classList.add('hidden');
-    if (!EMAIL_RE.test(email)) { err.textContent = 'Email không hợp lệ.'; return; }
+    { const m = checkEmail(email); if (m) { err.textContent = m; return; } }
     const btn = $('#f-btn'); btn.disabled = true;
     try {
         const r = await api('/auth/forgot-password', { method: 'POST', body: { email }, auth: false });

@@ -103,7 +103,7 @@ function renderBoard() {
         return h('div', { class: 'column', style: `--c:${STATUS_COLOR[key]}` },
             h('div', { class: 'col-head' },
                 h('div', { class: 'col-title' }, h('span', { text: STATUS_LABEL[key] }), h('span', { class: 'count', text: `(${items.length})` })),
-                h('button', { class: 'btn sm', type: 'button', title: 'Thêm task vào cột này', 'aria-label': 'Thêm task vào cột ' + STATUS_LABEL[key], onclick: () => openTaskModal(null, key) }, icon('plus', 16))),
+                key === 'done' ? null : h('button', { class: 'btn sm', type: 'button', title: 'Thêm task vào cột này', 'aria-label': 'Thêm task vào cột ' + STATUS_LABEL[key], onclick: () => openTaskModal(null, key) }, icon('plus', 16))),
             body);
     }));
     afterBoardRender(snap);
@@ -186,12 +186,19 @@ function openTaskModal(task, defaultStatus = 'todo') {
         desc: h('textarea', { rows: 4, placeholder: 'Mô tả chi tiết', value: task ? task.description || '' : '', disabled: !editable }),
         priority: h('select', { value: task ? task.priority : 'medium', disabled: !editable },
             ['urgent', 'high', 'medium', 'low'].map((p) => h('option', { value: p, text: PRIORITY_LABEL[p] }))),
-        status: h('select', { value: task ? task.status : defaultStatus },
-            COLS.map((s) => h('option', { value: s, text: STATUS_LABEL[s] }))),
+        // Task mới chưa thể "Hoàn thành" ngay: chỉ cho chọn Cần làm / Đang làm / Đang review
+        status: h('select', { value: task ? task.status : (defaultStatus === 'done' ? 'todo' : defaultStatus) },
+            (isNew ? COLS.filter((s) => s !== 'done') : COLS).map((s) => h('option', { value: s, text: STATUS_LABEL[s] }))),
         assignee: h('select', { value: task && task.assignee_id ? String(task.assignee_id) : '', disabled: !editable },
             h('option', { value: '', text: '— Chưa giao —' }), memberOpts),
         due: h('input', { type: 'date', value: task && task.due_date ? task.due_date.slice(0, 10) : '', disabled: !editable })
     };
+    // Hạn chót phải từ hôm nay trở đi (task cũ đã quá hạn vẫn giữ được ngày cũ nếu không đổi)
+    const pad = (n) => String(n).padStart(2, '0');
+    const nowD = new Date();
+    const todayStr = `${nowD.getFullYear()}-${pad(nowD.getMonth() + 1)}-${pad(nowD.getDate())}`;
+    const origDue = task && task.due_date ? task.due_date.slice(0, 10) : '';
+    f.due.min = origDue && origDue < todayStr ? origDue : todayStr;
     const err = h('div', { class: 'error-text' });
     const saveBtn = h('button', { class: 'btn primary', type: 'button', text: isNew ? 'Tạo task' : 'Lưu thay đổi' });
     const delBtn = !isNew && canDelete(task) ? h('button', { class: 'btn danger', type: 'button', id: 'btn-delete-task' }, icon('trash', 16), 'Xóa') : null;
@@ -223,6 +230,10 @@ function openTaskModal(task, defaultStatus = 'todo') {
         err.textContent = '';
         const title = f.title.value.trim();
         if (!title) { err.textContent = 'Vui lòng nhập tiêu đề.'; f.title.focus(); return; }
+        if (f.due.value && f.due.value < todayStr && f.due.value !== origDue) {
+            err.textContent = 'Hạn chót không được ở quá khứ. Hãy chọn từ hôm nay trở đi.'; f.due.focus(); return;
+        }
+        if (isNew && f.status.value === 'done') { err.textContent = 'Task mới không thể ở trạng thái Hoàn thành.'; return; }
         const payload = {
             title, description: f.desc.value.trim(), priority: f.priority.value,
             assignee_id: f.assignee.value ? Number(f.assignee.value) : null,

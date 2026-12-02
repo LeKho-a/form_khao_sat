@@ -335,6 +335,19 @@ function openHelp() {
         h('div', { class: 'help-item' }, h('b', { text: t }), h('div', { class: 'muted small', text: d })))));
 }
 
+function closeTopMenu() {
+    const m = $('#top-menu'); if (m) m.classList.add('hidden');
+    const b = $('#btn-profile-top'); if (b) b.setAttribute('aria-expanded', 'false');
+}
+function toggleTopMenu(e) {
+    if (e) e.stopPropagation();
+    const m = $('#top-menu'); if (!m) return;
+    const open = m.classList.toggle('hidden') === false;
+    $('#btn-profile-top').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.addEventListener('click', closeTopMenu);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTopMenu(); });
+
 function drawTopbar() {
     const bar = $('#topbar');
     if (!bar) return;
@@ -364,8 +377,14 @@ function drawTopbar() {
         h('div', { id: 'bell-slot' }),
         h('button', { class: 'btn icon-btn ghost top-help', id: 'btn-help', type: 'button', title: 'Trợ giúp', 'aria-label': 'Trợ giúp', onclick: openHelp }, icon('question', 22)),
         act ? h('button', { class: 'btn primary top-action', id: act.id || null, type: 'button', 'aria-label': act.label, onclick: act.onClick }, icon(act.icon || 'plus', 18), h('span', { class: 'lbl', text: act.label })) : null,
-        h('button', { class: 'me-btn', id: 'btn-profile-top', type: 'button', title: 'Hồ sơ cá nhân', 'aria-label': 'Hồ sơ cá nhân', onclick: openProfile },
-            avatar(u.full_name, true, u.avatar_url), h('span', { class: 'online-dot', 'aria-hidden': 'true' }))].filter(Boolean));
+        h('div', { class: 'me-wrap' },
+            h('button', { class: 'me-btn', id: 'btn-profile-top', type: 'button', title: 'Tài khoản', 'aria-label': 'Tài khoản', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: toggleTopMenu },
+                avatar(u.full_name, true, u.avatar_url), h('span', { class: 'online-dot', 'aria-hidden': 'true' })),
+            h('div', { class: 'top-menu hidden', id: 'top-menu', role: 'menu', onclick: (e) => e.stopPropagation() },
+                h('div', { class: 'um-head' }, avatar(u.full_name, true, u.avatar_url),
+                    h('div', { class: 'who' }, h('div', { class: 'name', text: u.full_name || '' }), h('div', { class: 'mail', text: u.email || '' }))),
+                h('button', { class: 'tm-item', type: 'button', role: 'menuitem', id: 'btn-top-profile', onclick: () => { closeTopMenu(); openProfile(); } }, icon('user-circle', 20), 'Hồ sơ cá nhân'),
+                h('button', { class: 'tm-item danger', type: 'button', role: 'menuitem', id: 'btn-top-logout', onclick: () => Auth.logout() }, icon('logout', 20), 'Đăng xuất')))].filter(Boolean));
     window.__themeSpin = false;
     if (typeof mountBell === 'function') mountBell();
 }
