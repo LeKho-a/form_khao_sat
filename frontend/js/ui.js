@@ -256,6 +256,7 @@ function refreshSidebarProjects() {
 const PAGE = (() => {
     const file = location.pathname.split('/').pop();
     if (file === 'my-tasks.html') return 'mytasks';
+    if (file === 'admin.html') return 'admin';
     if (file === 'board.html') return 'project:' + new URLSearchParams(location.search).get('project');
     return 'dashboard';
 })();
@@ -311,6 +312,7 @@ function drawSidebar() {
                     h('span', { class: 'plabel', text: p.name })))
                 : h('div', { class: 'side-empty', text: 'Chưa có dự án' })),
             navItem('mytasks', 'Việc của tôi', 'my-tasks.html', PAGE === 'mytasks'),
+            u.role === 'admin' ? navItem('shield', 'Quản trị', 'admin.html', PAGE === 'admin') : null,
             h('button', { class: 'side-link', type: 'button', id: 'btn-settings', onclick: openProfile }, icon('settings', 20), 'Cài đặt')),
         h('div', { class: 'side-spacer' }),
         h('div', { class: 'side-foot' },

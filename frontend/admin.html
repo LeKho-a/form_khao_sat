@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị - Task Manager</title>
+  <meta name="description" content="Trang quản trị Task Manager: quản lý người dùng và dự án.">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main-col">
+      <header id="topbar"></header>
+      <main class="container">
+        <div class="muted page-sub">Quản lý toàn bộ người dùng và dự án trong hệ thống.</div>
+        <section class="grid stats" id="ad-stats"></section>
+
+        <div class="card">
+          <div class="card-head"><h2>Người dùng</h2></div>
+          <div class="toolbar">
+            <div class="field search-field"><i data-icon="search" data-size="18"></i><input id="ad-q" type="search" aria-label="Tìm người dùng" placeholder="Tìm theo tên hoặc email..."></div>
+          </div>
+          <div id="ad-users"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h2>Tất cả dự án</h2></div>
+          <div id="ad-projects"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/icons-data.js"></script>
+  <script defer src="js/icon.js"></script>
+  <script defer src="js/motion.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/notify.js"></script>
+  <script defer src="js/profile.js"></script>
+  <script defer src="js/admin.js"></script>
+</body>
+</html>
