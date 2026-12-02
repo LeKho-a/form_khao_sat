@@ -12,6 +12,7 @@ const taskRoutes = require('./task.routes');
 const projectRoutes = require('./project.routes');
 const commentRoutes = require('./comment.routes');
 const dashboardRoutes = require('./dashboard.routes');
+const adminRoutes = require('./admin.routes');
 const authenticateToken = require('./auth.middleware');
 const securityHeaders = require('./security-headers');
 
@@ -30,6 +31,7 @@ app.use('/api/auth', passwordRoutes);                    // quên / đặt lại
 app.use('/api/users', userRoutes);                       // hồ sơ + ảnh đại diện
 app.use('/api/notifications', notificationRoutes);       // thông báo + kênh SSE thời gian thực
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/admin', adminRoutes);                       // quản trị hệ thống (chỉ admin)
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks/:taskId/comments', commentRoutes);   // Bình luận lồng theo task (đặt TRƯỚC /api/tasks)
 app.use('/api/tasks', taskRoutes);

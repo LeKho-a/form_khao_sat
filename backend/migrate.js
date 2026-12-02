@@ -35,6 +35,13 @@ async function ensureSchema() {
         INDEX idx_token (token_hash),
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )`);
+
+    // 4. Tự cấp quyền admin cho email đặt trong biến môi trường ADMIN_EMAIL (nhiều email cách nhau bằng dấu phẩy).
+    //    Tiện khi triển khai lên đám mây mà không vào được CSDL để chạy UPDATE thủ công.
+    const emails = (process.env.ADMIN_EMAIL || '').split(',').map((e) => e.trim()).filter(Boolean);
+    if (emails.length) {
+        await pool.query("UPDATE users SET role = 'admin' WHERE email IN (?)", [emails]);
+    }
 }
 
 module.exports = { ensureSchema };
